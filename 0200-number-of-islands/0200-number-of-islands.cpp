@@ -1,68 +1,41 @@
 class Solution {
+    void dfs(int row, int col, int delrow[], int delcol[], vector<vector<char>>& grid, vector<vector<int>>& vis) {
 
-    void solve(int i, int j, vector<vector<char>>& grid, 
-               vector<vector<int>>& vis, int n, int m) {
+        vis[row][col] = 1;
 
-        vis[i][j] = 1;
+        for(int i = 0; i < 4; i++) {
+            int nrow = row + delrow[i];
+            int ncol = col + delcol[i];
 
-        //up
-        if(i-1 >= 0 && grid[i-1][j] == '1' && vis[i-1][j] == 0) {
-            solve(i-1, j, grid, vis, n, m);
-        } 
+            if(nrow >= 0 && nrow < grid.size() &&
+               ncol >= 0 && ncol < grid[0].size() && 
+               !vis[nrow][ncol] && grid[nrow][ncol] == '1') {
+                
+                dfs(nrow, ncol, delrow, delcol, grid, vis);
+            }
+        }
 
-        //down
-        if(i+1 <= n-1 && grid[i+1][j] == '1' && vis[i+1][j] == 0) {
-            solve(i+1, j, grid, vis, n, m);
-        } 
-
-        //right
-        if(j+1 <= m-1 && grid[i][j+1] == '1' && vis[i][j+1] == 0) {
-            solve(i, j+1, grid, vis, n, m);
-        } 
-
-        //left
-        if(j-1 >= 0 && grid[i][j-1] == '1' && vis[i][j-1] == 0) {
-            solve(i, j-1, grid, vis, n, m);
-        }  
-
-        // //noretheast
-        // if(i-1 >= 0 && j+1 <= m-1 && grid[i-1][j+1] == '1' && vis[i-1][j+1] == 0) {
-        //     solve(i-1, j+1, grid, vis, n, m);
-        // }  
-
-        // //northwest
-        // if(i-1 >= 0 && j-1 >= 0 && grid[i-1][j-1] == '1' && vis[i-1][j-1] == 0) {
-        //     solve(i-1, j-1, grid, vis, n, m);
-        // } 
-
-        // //southeast
-        // if(i+1 <= n-1 && j+1 <= m-1 && grid[i+1][j+1] == '1' && vis[i+1][j+1] == 0) {
-        //     solve(i+1, j+1, grid, vis, n, m);
-        // }  
-
-        // //southwest
-        // if(i+1 <= n-1  && j-1 >= 0 && grid[i+1][j-1] == '1' && vis[i+1][j-1] == 0) {
-        //     solve(i+1, j-1, grid, vis, n, m);
-        // }   
     }
 public:
     int numIslands(vector<vector<char>>& grid) {
-        int count = 0; 
-        int n = grid.size();
-        int m = grid[0].size();
-        vector<vector<int>> vis(n, vector<int>(m, 0));
-        
+        int m = grid.size();
+        int n = grid[0].size();
 
-        for(int i = 0; i < n; i++) {
-            for(int j = 0; j < m; j++) {
-                if(grid[i][j] == '1' && vis[i][j] == 0) {
+        vector<vector<int>> vis(m, vector<int>(n, 0));
+        int islands = 0;
 
-                    count++;
-                    solve(i, j, grid, vis, n, m);
+        int delrow[] = {0, 1, 0, -1};
+        int delcol[] = {1, 0, -1, 0};
+
+        for(int i = 0; i < m; i++) {
+            for(int j = 0; j < n; j++) {
+                if(!vis[i][j] && grid[i][j] == '1') {
+                    dfs(i, j, delrow, delcol, grid, vis);
+                    islands++;
                 }
             }
         }
 
-        return count;
+        return islands;
     }
 };
