@@ -1,14 +1,17 @@
 class Solution {
+    bool dfs(int node, vector<int>& vis, vector<vector<int>>& graph, int color) {
+        vis[node] = color;
 
-    bool dfs(int node, vector<vector<int>>& graph, vector<int> &color) {
-        for(auto it: graph[node]) {
-            if(color[it] == -1) {
-                color[it] = !color[node];
-                if(dfs(it, graph, color) == false) {
+        for(auto it : graph[node]) {
+
+            if(vis[it] == -1) {
+                if(dfs(it, vis, graph, !color) == false)
+                    return false;
+            }
+            else {
+                if(vis[node] == vis[it]) {
                     return false;
                 }
-            } else if(color[it] == color[node]) {
-                return false;
             }
         }
 
@@ -16,13 +19,14 @@ class Solution {
     }
 public:
     bool isBipartite(vector<vector<int>>& graph) {
-        int V = graph.size();
-        vector<int> color(V, -1);
+        int n = graph.size();
+        vector<int> vis(n, -1);
 
-        for(int i = 0; i < V; i++) {
-            if(color[i] == -1) {
-                color[i] = 0;
-                if(dfs(i, graph, color) == false) {
+        for(int i = 0; i < n; i++) {
+            int color = 1;
+            if(vis[i] == -1) {
+                
+                if(dfs(i, vis, graph, color) == false) {
                     return false;
                 }
             }
