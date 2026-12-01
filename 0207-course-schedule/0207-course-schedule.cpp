@@ -1,46 +1,46 @@
 class Solution {
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
-        vector<int> indegree(numCourses, 0);
-		vector<vector<int>> adj(numCourses);
-		
-		for (auto edge: prerequisites) {
-			int u = edge[0];
-			int v = edge[1];
-			
-			indegree[u]++;
-			adj[v].push_back(u);
-		}
-		
-		queue<int> q;
-		
-		for (int i = 0; i < numCourses; i++) {
-			if (indegree[i] == 0) {
-				q.push(i);
-			}
-		}
-		
-		int count = 0;
-		
-		while (!q.empty()) {
-			int node = q.front();
-			q.pop();
-			
-			for (auto temp : adj[node]) {
-				indegree[temp]--;
-				
-				if (indegree[temp] == 0) {
-					q.push(temp);
-				}
-			}
-			
-			count++;
-		}
-		
-		if(count < numCourses) {
-		    return false; //cycle exists, cannot form toposort
-		} else {
-		    return true;
-		}
+        vector<int> ans;
+
+        int n = numCourses;
+        vector<vector<int>> adj(n);
+        
+        vector<int> indegree(n, 0);
+        
+        for(int i = 0; i < prerequisites.size(); i++) {
+            indegree[prerequisites[i][0]]++;
+
+            adj[prerequisites[i][1]].push_back(prerequisites[i][0]);
+        }
+        
+        queue<int> q;
+        
+        for(int i = 0; i < n; i++) {
+            if(indegree[i] == 0) {
+                q.push(i);
+            }
+        }
+        
+        while(!q.empty()) {
+            auto temp = q.front();
+            q.pop();
+            
+            for(auto it : adj[temp]) {
+                indegree[it]--;
+                
+                if(indegree[it] == 0) {
+                    q.push(it);
+                }
+            }
+            
+            ans.push_back(temp);
+        }
+        
+        if(ans.size() == n) {
+            return true;
+        } else {
+            return false;
+        }
     }
 };
